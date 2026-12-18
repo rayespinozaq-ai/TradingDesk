@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingDesk — Pro Analysis Terminal</title>
+<link rel="stylesheet" href="css/desk.css">
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◆</span> TradingDesk <small>pro terminal</small></div>
+  <form id="symForm" class="symbox" autocomplete="off">
+    <input id="symInput" value="SPY" spellcheck="false" aria-label="Symbol">
+    <button>Load</button>
+  </form>
+  <nav id="tabs">
+    <button data-tab="desk" class="active">Chart Desk</button>
+    <button data-tab="market">Market Regime</button>
+    <button data-tab="scanner">Scanner</button>
+    <button data-tab="day">Day Trade</button>
+    <button data-tab="value">Long-Term Value</button>
+    <button data-tab="backtest">Backtest</button>
+    <button data-tab="journal">Journal</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div id="sourceBadge" class="badge"></div>
+</header>
+<div id="demoBanner" class="banner hidden">SIMULATED DATA — demo mode. These are not real market prices. Add an FMP or Alpha Vantage key in <a href="#" data-goto="settings">Settings</a> for live data.</div>
+<div id="errorBar" class="banner error hidden"></div>
+
+<main>
+<!-- ───────── CHART DESK ───────── -->
+<section id="tab-desk" class="tab active">
+  <div class="desk-grid">
+    <div class="chart-col">
+      <div class="quote-strip" id="quoteStrip"></div>
+      <div class="toolbar">
+        <span class="grp">Range
+          <select id="rangeSel"><option value="0.5">6M</option><option value="1" >1Y</option><option value="2">2Y</option><option value="3" selected>3Y</option><option value="5">5Y</option></select>
+        </span>
+        <label><input type="checkbox" id="tSma" checked> SMA 20/50/200</label>
+        <label><input type="checkbox" id="tBB"> Bollinger</label>
+        <label><input type="checkbox" id="tLevels" checked> S/R levels</label>
+        <label><input type="checkbox" id="tPlan" checked> Trade plan</label>
+        <label><input type="checkbox" id="tFc" checked> Forecast cone</label>
+        <label><input type="checkbox" id="tReg"> Regression channel</label>
+        <span class="grp">Horizon <select id="fcH"><option>10</option><option selected>30</option><option>60</option><option>120</option></select> d</span>
+      </div>
+      <div id="mainChart" class="chart main"></div>
+      <div class="sub-label">RSI 14</div><div id="rsiChart" class="chart sub"></div>
+      <div class="sub-label">MACD 12·26·9</div><div id="macdChart" class="chart sub"></div>
+    </div>
+    <aside class="side-col">
+      <div class="card"><h3>Technical rating</h3><div id="techCard"></div></div>
+      <div class="card"><h3>Trade setups <small>entry · stop · target · size · max loss</small></h3><div id="setupCard"></div></div>
+      <div class="card"><h3>Forecast models</h3><div id="fcCard"></div></div>
+      <div class="card"><h3>Key levels</h3><div id="levelCard"></div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ───────── MARKET ───────── -->
+<section id="tab-market" class="tab">
+  <div class="row-head"><h2>Market regime &amp; sector rotation</h2><button id="mktRefresh">Refresh</button></div>
+  <div id="regimeCards" class="grid4"></div>
+  <div class="card"><h3>Sector relative strength <small>ranked by 3-month return; RS vs SPY</small></h3><div id="sectorTable"></div></div>
+  <div class="card note" id="regimeNote"></div>
+</section>
+
+<!-- ───────── SCANNER ───────── -->
+<section id="tab-scanner" class="tab">
+  <div class="row-head"><h2>Setup scanner</h2>
+    <div class="inline">
+      <input id="watchlist" class="wide" spellcheck="false">
+      <select id="scanFilter"><option value="all">All setups</option><option value="A">Grade A only</option><option value="AB">Grade A/B</option><option value="long">Longs only</option></select>
+      <button id="scanBtn">Run scan</button>
+    </div>
+  </div>
+  <div id="scanStatus" class="muted"></div>
+  <div class="card"><div id="scanTable"></div></div>
+</section>
+
+<!-- ───────── DAY TRADE ───────── -->
+<section id="tab-day" class="tab">
+  <div class="row-head"><h2>Intraday — opening range &amp; VWAP</h2>
+    <div class="inline">OR window <select id="orMin"><option>5</option><option>15</option><option selected>30</option><option>60</option></select> min
+      <button id="dayRefresh">Refresh</button></div>
+  </div>
+  <div class="desk-grid">
+    <div class="chart-col"><div id="dayChart" class="chart main"></div></div>
+    <aside class="side-col"><div class="card"><h3>ORB plan</h3><div id="orbCard"></div></div>
+      <div class="card note">Day-trade rules: risk ≤ 0.5% per trade, max 3 losses per day then stop, no entries in the last 15 minutes, flat by the close. Only trade the side VWAP agrees with.</div></aside>
+  </div>
+</section>
+
+<!-- ───────── VALUE ───────── -->
+<section id="tab-value" class="tab">
+  <div class="row-head"><h2>Long-term investor — quality, value &amp; fair value</h2>
+    <div class="inline"><button id="valRefresh">Analyze symbol</button><button id="bargainBtn" class="ghost">Bargain screen (watchlist)</button></div>
+  </div>
+  <div id="valueTop" class="grid4"></div>
+  <div class="two-col">
+    <div class="card"><h3>Fair value triangulation</h3><div id="fvCard"></div></div>
+    <div class="card"><h3>Fundamental scorecard</h3><div id="scoreTable"></div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><h3>Financial history</h3><div id="histChart" class="chart mid"></div></div>
+    <div class="card"><h3>10-year outcome simulation <small>bootstrap of this stock's returns</small></h3><div id="ltSim"></div></div>
+  </div>
+  <div class="card" id="bargainCard"><h3>Bargain screen</h3><div id="bargainTable" class="muted">Runs quality/value scoring across your watchlist (≈9 API calls per symbol on FMP).</div></div>
+</section>
+
+<!-- ───────── BACKTEST ───────── -->
+<section id="tab-backtest" class="tab">
+  <div class="row-head"><h2>Strategy backtest</h2>
+    <div class="inline">
+      <select id="btStrat"><option value="pullback">Pullback to 20 EMA</option><option value="breakout">20-day breakout + volume</option></select>
+      Target <input id="btR" type="number" value="2" step="0.5" min="0.5" class="xs">R
+      Stop <input id="btAtr" type="number" value="1.5" step="0.25" min="0.5" class="xs">ATR
+      Max hold <input id="btHold" type="number" value="20" class="xs">d
+      Years <select id="btYears"><option>3</option><option selected>5</option><option>10</option></select>
+      <button id="btRun">Run</button>
+    </div>
+  </div>
+  <div id="btStats" class="grid4"></div>
+  <div class="card"><h3>Equity curve (R)</h3><div id="btChart" class="chart mid"></div></div>
+  <div class="card note" id="btAudit"></div>
+  <div class="card"><h3>Trades</h3><div id="btTrades"></div></div>
+</section>
+
+<!-- ───────── JOURNAL ───────── -->
+<section id="tab-journal" class="tab">
+  <div class="row-head"><h2>Trading journal &amp; performance</h2><div class="inline"><button id="jExport" class="ghost">Export CSV</button></div></div>
+  <form id="jForm" class="card jform">
+    <input name="date" type="date" required>
+    <input name="symbol" placeholder="Symbol" required>
+    <select name="side"><option>long</option><option>short</option></select>
+    <input name="setup" placeholder="Setup">
+    <input name="entry" type="number" step="any" placeholder="Entry" required>
+    <input name="stop" type="number" step="any" placeholder="Stop" required>
+    <input name="exit" type="number" step="any" placeholder="Exit (blank = open)">
+    <input name="shares" type="number" step="any" placeholder="Shares" required>
+    <select name="followed"><option value="yes">Followed plan</option><option value="no">Broke a rule</option></select>
+    <input name="notes" placeholder="Notes / emotion" class="wide">
+    <button>Add trade</button>
+  </form>
+  <div id="jStats" class="grid4"></div>
+  <div class="two-col">
+    <div class="card"><h3>Equity curve (R)</h3><div id="jChart" class="chart mid"></div></div>
+    <div class="card"><h3>Coach</h3><div id="jCoach"></div></div>
+  </div>
+  <div class="card"><div id="jTable"></div></div>
+</section>
+
+<!-- ───────── SETTINGS ───────── -->
+<section id="tab-settings" class="tab">
+  <h2>Settings</h2>
+  <form id="setForm" class="card settings">
+    <label>Data provider
+      <select name="provider"><option value="demo">Demo (simulated, no key)</option><option value="fmp">Financial Modeling Prep (recommended)</option><option value="av">Alpha Vantage</option></select></label>
+    <label>FMP API key <input name="fmpKey" type="password" autocomplete="off"></label>
+    <label>Alpha Vantage API key <input name="avKey" type="password" autocomplete="off"></label>
+    <label>Account size ($) <input name="account" type="number" step="100"></label>
+    <label>Risk per swing trade (% of account) <input name="riskPct" type="number" step="0.05"></label>
+    <label>Risk per day trade (%) <input name="dayRiskPct" type="number" step="0.05"></label>
+    <label>Max single position (% of account) <input name="maxPos" type="number" step="1"></label>
+    <label><input name="regimeScale" type="checkbox"> Scale risk by market regime (Risk-Off = ¼ size)</label>
+    <button>Save</button>
+    <p class="muted">Keys are stored only in this browser (localStorage) and sent only to the provider you choose. Free FMP keys allow ~250 calls/day; the app caches responses to stay inside limits. Alpha Vantage free tier returns ~100 daily bars, so 200-day and regime signals need FMP.</p>
+  </form>
+</section>
+</main>
+
+<footer>Research &amp; education tool — not investment advice and not an order-execution system. Every plan shows entry, stop, target, size and max loss so you decide. <span id="asOf"></span></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
