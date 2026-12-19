@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "ask": [
+      "mcp__Gmail__send_message",
+      "mcp__Gmail__reply",
+      "mcp__Gmail__forward",
+      "mcp__Microsoft_365__outlook_send_mail",
+      "mcp__Microsoft_365__outlook_send_draft",
+      "mcp__Microsoft_365__outlook_forward_mail",
+      "mcp__AgentMail__send_message",
+      "mcp__AgentMail__send_draft",
+      "mcp__AgentMail__reply_to_message",
+      "mcp__AgentMail__forward_message",
+      "mcp__Google_Calendar__create_event",
+      "mcp__Google_Calendar__update_event",
+      "mcp__Google_Calendar__delete_event",
+      "mcp__Postiz__integrationSchedulePostTool",
+      "mcp__Postiz__deletePostTool",
+      "mcp__Intuit_QuickBooks__transactions_create",
+      "mcp__Intuit_QuickBooks__transactions_update",
+      "mcp__Intuit_QuickBooks__transactions_delete",
+      "mcp__Intuit_QuickBooks__transactions_void",
+      "mcp__Intuit_QuickBooks__transactions_send",
+      "mcp__Intuit_QuickBooks__qbo_sales_send_payment_link",
+      "mcp__Intuit_QuickBooks_Labs__transactions_create",
+      "mcp__Intuit_QuickBooks_Labs__transactions_update",
+      "mcp__Intuit_QuickBooks_Labs__transactions_delete",
+      "mcp__Intuit_QuickBooks_Labs__transactions_void",
+      "mcp__Intuit_QuickBooks_Labs__transactions_send",
+      "mcp__Intuit_QuickBooks_Labs__qbo_sales_send_payment_link"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(rm -rf /:*)",
+      "Bash(rm -rf ~:*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
