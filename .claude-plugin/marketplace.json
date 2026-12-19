@@ -1,0 +1,15 @@
+{
+  "name": "ultron-marketplace",
+  "owner": {
+    "name": "rayespinozaq-ai"
+  },
+  "plugins": [
+    {
+      "name": "ultron",
+      "source": "./plugins/ultron",
+      "description": "Ultron master orchestrator with 12 specialist agents, memory, self-improvement and a Guardian safety policy.",
+      "version": "1.0.0"
+    }
+  ],
+  "description": "Ultron: a master orchestrator with 12 specialist agents for Claude Code."
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ultron",
+  "description": "Ultron: a master orchestrator and 12 specialist agents (architect, builder, researcher, trader, creator, operator, marketer, sales, memory-keeper, critic, evolver, guardian) with persistent memory, a self-improvement loop and a safety policy. Run /ultron-init once per project, then /ultron <objective>.",
+  "version": "1.0.0",
+  "keywords": [
+    "agents",
+    "orchestration",
+    "business",
+    "trading",
+    "marketing",
+    "sales",
+    "automation"
+  ],
+  "author": {
+    "name": "rayespinozaq-ai"
+  }
+}

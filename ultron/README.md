@@ -74,3 +74,10 @@ ultron/workflows/          reusable multi-agent workflows
 ultron/evolution/          upgrade proposals from evolver
 ultron/CHANGELOG.md        version history
 ```
+
+## Use Ultron elsewhere
+
+- **Any Claude Code project:** install the plugin in `plugins/ultron/` (`/plugin marketplace add rayespinozaq-ai/TradingDesk`, then `/plugin install ultron@ultron-marketplace`), and run `/ultron-init` in the project.
+- **A Claude.ai Project:** follow `ultron/claude-ai-project/README.md`.
+
+The plugin's agents are copies of `.claude/agents/`. When an agent changes, copy it to `plugins/ultron/agents/` and bump the plugin version.
